@@ -144,7 +144,7 @@ const URL = "file:///" + path.resolve(__dirname, "index.html").replace(/\\/g, "/
   }));
   ok(ed.editing && !ed.editPillHidden && ed.searchRowVisible && ed.saveRowVisible && ed.opsButtons === 66 && ed.draggables === 11, "点 编辑路线 → 编辑模式：搜索/保存/6×11=66 ops/11 draggable -> " + JSON.stringify(ed));
 
-  // A3. 搜索 → 地图预览 + 液态玻璃卡片选天加入（v6：结果行内无加站按钮，改为地图旁卡片）
+  // A3. 搜索 → 地图预览 + 亚克力卡片选天加入（v6：结果行内无加站按钮，改为地图旁卡片）
   await ev(() => { setDayNum(2); });
   await page.type("#edSearch", "新都桥");
   await ev(() => doSearch());
@@ -164,7 +164,7 @@ const URL = "file:///" + path.resolve(__dirname, "index.html").replace(/\\/g, "/
     pv: [...document.querySelectorAll(".wp-marker svg text")].some(t => t.textContent === "＋"),
     chips: document.querySelectorAll(".daypop-inner .dc-day").length
   }));
-  ok(card.pop && /新都桥/.test(card.title) && card.cur2 && card.pv && card.chips >= 2, "预览点+玻璃卡片(第2天高亮) -> " + JSON.stringify(card));
+  ok(card.pop && /新都桥/.test(card.title) && card.cur2 && card.pv && card.chips >= 2, "预览点+亚克力卡片(第2天高亮) -> " + JSON.stringify(card));
   await ev(() => { var b = document.querySelector('.daypop-inner .dc-day[data-day="2"]'); if (b) b.click(); });
   await wait(400);
   const after = await ev(() => ({
@@ -204,7 +204,7 @@ const URL = "file:///" + path.resolve(__dirname, "index.html").replace(/\\/g, "/
   await ev(() => document.getElementById("routeMenuEdit").click());
   await wait(200);
 
-  // A6. 无 Token 保存：点击 #saveBtn（已为液态玻璃 + 仅「保存」文本）→ 拦截 + 引导设置
+  // A6. 无 Token 保存：点击 #saveBtn（已为亚克力 + 仅「保存」文本）→ 拦截 + 引导设置
   const saveText = await ev(() => document.getElementById("saveBtn").textContent.trim());
   ok(saveText === "保存", "保存按钮仅「保存」二字 -> '" + saveText + "'");
   await ev(() => document.getElementById("saveBtn").click());
