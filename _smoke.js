@@ -5,14 +5,28 @@
  * 阶段 C：hash 路由（浏览器前进/后退 + F5 恢复）
  * 阶段 D：v6.18 新增行为（重复同名点可共存 / 同坐标段跳过 OSRM / 失败提示条与重试 / 标题语义 / 窄屏桌面保留编辑 / 触摸设备只读）
  * 用法：node _smoke.js
- *   依赖 puppeteer-core 与系统 Edge；若二者不在默认解析路径，用环境变量指定：
- *   PUPPETEER_PATH=<puppeteer-core 路径>  EDGE_PATH=<Edge 可执行文件路径>
+ *   依赖 puppeteer-core 与系统 Edge（不依赖任何单一 AI 平台的运行时）：
+ *   首次准备：npm install --prefix .tmp puppeteer-core@25.9.0 --no-save
+ *   解析顺序：环境变量 PUPPETEER_PATH → 常规 npm 解析路径 → .tmp/node_modules
+ *   EDGE_PATH 可覆盖 Edge 可执行文件路径
  * ============================================================ */
-const puppeteer = require(process.env.PUPPETEER_PATH || "puppeteer-core");
 const path = require("path");
+const fs = require("fs");
+let puppeteer;
+try {
+  puppeteer = require(process.env.PUPPETEER_PATH || "puppeteer-core");
+} catch (e) {
+  try { puppeteer = require(path.join(__dirname, ".tmp", "node_modules", "puppeteer-core")); }
+  catch (e2) {
+    console.error("缺少 puppeteer-core：先运行 npm install --prefix .tmp puppeteer-core@25.9.0 --no-save，或用 PUPPETEER_PATH 指定");
+    process.exit(1);
+  }
+}
+const TMP_DIR = path.join(__dirname, ".tmp");
+try { fs.mkdirSync(TMP_DIR, { recursive: true }); } catch (e) {}
 
 const EDGE = process.env.EDGE_PATH || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
-const URL = "file:///" + path.resolve(__dirname, "线路规划平台.html").replace(/\\/g, "/");
+const URL = "file:///" + path.resolve(__dirname, "index.html").replace(/\\/g, "/");
 
 (async () => {
   const browser = await puppeteer.launch({
@@ -424,7 +438,7 @@ const URL = "file:///" + path.resolve(__dirname, "线路规划平台.html").repl
   await wait(400);
   const cards = await ev(() => [...document.querySelectorAll(".home-card")].map(c => c.querySelector(".nm").textContent.trim()));
   ok(cards.length === 4 && cards.some(t => t.indexOf("旧版遗留线") >= 0), "主页画廊 4 卡 -> " + JSON.stringify(cards));
-  await page.screenshot({ path: path.join(__dirname, "_shot_platform.png") });
+  await page.screenshot({ path: path.join(TMP_DIR, "_shot_platform.png") });
 
   /* ================= 阶段 C：hash 路由（浏览器前进/后退 + F5 恢复） ================= */
   console.log("\n== 阶段 C：hash 路由（浏览器前进/后退 + F5 恢复）==");
@@ -501,7 +515,7 @@ const URL = "file:///" + path.resolve(__dirname, "线路规划平台.html").repl
     return { zoom: Math.round(map.getZoom() * 10) / 10, all: all, n: st.length, marginLeft: Math.round(b.getWest() === -Infinity ? -1 : 0) >= 0, vp: { x: vp.x, y: vp.y } };
   });
   ok(c10.all === true && c10.n === 11 && c10.zoom > 4, "自动取景：11 点全部在视口内 & zoom=" + c10.zoom + "（>4 说明已放大） -> " + JSON.stringify(c10));
-  await page.screenshot({ path: path.join(__dirname, "_shot_hash.png") });
+  await page.screenshot({ path: path.join(TMP_DIR, "_shot_hash.png") });
 
   /* ================= 阶段 D：v6.18 新增行为（移动端只读 / OSRM 失败可见 / 重复同名点 / 语义） ================= */
   console.log("\n== 阶段 D：v6.18 新增行为 ==");
