@@ -103,15 +103,28 @@ html, body { height: 100%; margin: 0; padding: 0; font-family: var(--font-ui); }
 .day-label {
   display: flex; align-items: center; gap: 6px;
   font-size: 11px; font-weight: 500; margin: 6px 0 2px 0; letter-spacing: 0.5px;
+  cursor: pointer;
 }
 .day-line { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+/* v6.30 每日小板块容器：点击「第x天」/地图路线/地图地点时整块或单行做柔光突显（不改变原行高与间距） */
+.day-group { display: flex; flex-direction: column; border-radius: var(--radius-control); transition: background .2s ease, box-shadow .2s ease; }
 .wp-item {
   display: flex; align-items: center; gap: 8px;
   padding: 4px 7px; border-radius: var(--radius-control);
-  font-size: 12.5px; color: var(--text-1); transition: background .16s ease;
+  font-size: 12.5px; color: var(--text-1); transition: background .16s ease, box-shadow .2s ease;
   cursor: pointer;
 }
 .wp-item:hover { background: var(--ui-control); }
+/* 选中突显：白色柔光 + 强调色外晕（光影效果），卫星底图下改为白色光晕 */
+.day-group.day-sel {
+  background: rgba(255,255,255,.30);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.58), 0 0 16px rgba(15,108,189,.26);
+}
+.wp-item.stop-sel {
+  background: rgba(255,255,255,.36);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.68), 0 0 14px rgba(15,108,189,.30);
+}
+.wp-item.stop-sel:hover { background: rgba(255,255,255,.44); }
 /* v6.27.4 序号「去圆」（用户：「侧边栏的地点序号不再需要圆，就是简单的数字」）：
    改前（v6.27.3）= 白心 + 3px 彩环 + 当天色数字；改后 = 纯当天色数字，底圆与环全部去掉。
    保留 min-width/height 18px（= 原圆外径）并居中：数字的 x 位置与改前逐像素一致，
@@ -138,6 +151,9 @@ html, body { height: 100%; margin: 0; padding: 0; font-family: var(--font-ui); }
 .info-panel.sat-active .day-label { color: #ffffff !important; }
 .info-panel.sat-active .wp-item .dot { color: #ffffff !important; }
 .info-panel.sat-active .ed-hint { color: rgba(255,255,255,.86) !important; }
+.info-panel.sat-active .day-group.day-sel { background: rgba(255,255,255,.18); box-shadow: inset 0 0 0 1px rgba(255,255,255,.42), 0 0 16px rgba(255,255,255,.26); }
+.info-panel.sat-active .wp-item.stop-sel { background: rgba(255,255,255,.20); box-shadow: inset 0 0 0 1px rgba(255,255,255,.50), 0 0 14px rgba(255,255,255,.30); }
+.info-panel.sat-active .wp-item.stop-sel:hover { background: rgba(255,255,255,.28); }
 .leaflet-top.leaflet-right { top: 16px; }
 .leaflet-right { right: 10px; }
 .leaflet-bottom.leaflet-right { bottom: 24px; }
@@ -580,9 +596,12 @@ body.map-dark #tripFab:hover { background: var(--ui-control-hover); }
   box-sizing: border-box; border-radius: 50%;
   background: #fff; border: 5px solid var(--pc, #2C3E6B);
   box-shadow: 0 1px 3px rgba(0,0,0,.30);
-  pointer-events: auto; cursor: pointer; transition: transform .12s;
+  pointer-events: auto; cursor: pointer; transition: transform .18s ease;
 }
 .wp-marker .pin-dot:hover { transform: scale(1.14); }
+/* 点击第x天时该天路线地点轻微放大（仅圆点，不影响标签避让尺寸） */
+.wp-marker.day-hl .pin-dot { transform: scale(1.18); }
+.wp-marker.day-hl .pin-dot:hover { transform: scale(1.24); }
 /* 图钉标签（01 胶囊标签）：全圆角胶囊 + 1px 细描边 + 等宽编号，几何不变 */
 .wp-marker .pin-lab {
   position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%);
@@ -728,7 +747,8 @@ body.map-dark .wp-marker .pin-dot { box-shadow: 0 1px 3px rgba(0,0,0,.30); }
 
 /* 各天及地点（侧栏 wpList 同时承担阅读 + 编辑） */
 .wp-list { gap: 0; }
-.wp-list .day-label { margin-top: 7px; }
+.wp-list .day-group { margin-top: 7px; }
+.wp-list .day-group > .day-label { margin-top: 0; }
 .wp-item { padding: 4px 6px; border-radius: var(--radius-control); }
 .wp-item .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wp-item .ops {
@@ -903,7 +923,7 @@ body.map-dark .route-menu-pop button.del:hover { background: rgba(196,43,28,.08)
   }
   .info-panel .route-head { margin-bottom: 6px; }
   .info-panel .wp-item { padding: 5px 6px; }
-  .info-panel .wp-list .day-label { margin-top: 5px; }
+  .info-panel .wp-list .day-group { margin-top: 5px; }
   /* v6.21 两个悬浮钮移到顶部左侧成组（行程在上、主页在下），底部不再放任何悬浮钮。
      必须显式 bottom:auto —— 基样式带 bottom，top/bottom 同时给且高度 auto 会把按钮纵向拉开 */
   #homeFab { left: 8px; top: 49px; bottom: auto; padding: 7px 14px; }
@@ -1419,6 +1439,8 @@ map.on("moveend", schedulePinLabels);
 // ========== 路线渲染 ==========
 var currentGroup = null;
 var currentLookup = null;
+var currentRouteObj = null; // v6.30 当前渲染对象（联动突显用：segLayers / lookup）
+var routeSel = { type: null, day: null, index: null }; // v6.30 地图↔侧栏联动选中
 var wpList = document.getElementById("wpList");
 
 // ========== 路线注册表（v5：单一目录模型，仓库文件为真源） ==========
@@ -1475,7 +1497,7 @@ var ROUTE_PACKS = window.ROUTE_PACKS || {}; // 已加载路线数据（window.RO
 //   抢先并入 ROUTE_PACKS，loadRouteData() 见「已有数据」即短路 → routes/yl.js 的网络请求数为 0，
 //   新数据永不下载。现象为「我这边已修好，用户反复刷新永远看到旧路线（2.5km 警告条仍在）」。
 //   故：在线以站点文件为准（缓存只做取不到时的兜底），且缓存必须与页面同版本才可用。
-var DATA_VER = "20261230-181051";
+var DATA_VER = "20261230-183400";
 function isOnline() { return location.protocol === "http:" || location.protocol === "https:"; }
 
 // 按需加载某条路线的数据文件（动态 <script>：file:// 与 http(s) 均可用）
@@ -1841,6 +1863,14 @@ function bridgeEnds(poly, a, b, segs) {
   }
   return out;
 }
+// v6.30 地图路线段点击：单独点某天路线 → 侧栏对应天小板块柔光突显（不冒泡触发出地图空白点击）
+function bindSegClick(l, day) {
+  if (!l) return;
+  l.on("click", function (ev) {
+    if (ev && ev.originalEvent) L.DomEvent.stopPropagation(ev.originalEvent);
+    mapSelectDay(day, false);
+  });
+}
 function renderGeneric(route) {
   var stops = normalizeRoute(route);
   var group = L.featureGroup().addTo(map);
@@ -1882,16 +1912,17 @@ function renderGeneric(route) {
     // v6.20.4 线宽改用 SOLID_W / DASH_W 档位（虚线整体细一档）
     var W = dash ? DASH_W : SOLID_W;
     var gap = dash ? L.polyline(poly, {
-      color: gapColor(color), weight: W.gap, opacity: 1, lineCap: "round", lineJoin: "round"
+      color: gapColor(color), weight: W.gap, opacity: 1, lineCap: "round", lineJoin: "round", bubblingMouseEvents: false
     }) : null;
     var casing = L.polyline(poly, {
       color: caseColor(color), weight: W.case, opacity: 1,
-      dashArray: dash, lineCap: cap, lineJoin: "round"
+      dashArray: dash, lineCap: cap, lineJoin: "round", bubblingMouseEvents: false
     });
     var layer = L.polyline(poly, {
       color: color, weight: W.main, opacity: 1,
-      dashArray: dash, lineCap: cap, lineJoin: "round"
+      dashArray: dash, lineCap: cap, lineJoin: "round", bubblingMouseEvents: false
     });
+    bindSegClick(gap, b.day); bindSegClick(casing, b.day); bindSegClick(layer, b.day);
     // v6.20.2：步行/骑马虚线段常与相邻驾车实线共用同一段公路（本项目 yl「夏塔→鲜花台」
     // 的 83 个路径点被「鲜花台→喀夏加尔」的 550 点完整包含，两线屏幕完全重叠），
     // 若按段序绘制，后画的实线会把先画的虚线整条盖掉 → 虚线「消失」。
@@ -1911,6 +1942,7 @@ function renderGeneric(route) {
     var marker = L.marker([eff[i][0], eff[i][1]], { icon: pinIcon(pinDotHtml(padNo(i + 1, npad), st.name, color2)) }).addTo(group);
     pinLabelRefs.push(marker);
     marker.bindPopup(popupHtmlFor(route, i), { closeButton: false });
+    marker.on("click", (function (idx) { return function () { mapSelectStop(idx); }; })(i));
     lookup[String(i)] = { lat: eff[i][0], lng: eff[i][1], marker: marker };
     markers.push(marker);
   }
@@ -2044,8 +2076,11 @@ function ensureRoutePolys(route, segLayers, markers) {
 // v6 侧栏由 renderWpList 内联编辑器独占，此处只渲染地图
 function applyRoute(obj, nofit) {
   if (currentGroup) map.removeLayer(currentGroup);
+  routeSel = { type: null, day: null, index: null }; // 重建渲染后清空联动选中
+  _selClearDom();
   currentGroup = obj.group;
   currentLookup = obj.lookup;
+  currentRouteObj = obj;
   currentCustomRoute = obj.route || null;
   if (!nofit) {
     map.fitBounds(obj.bounds, { padding: [30, 30], maxZoom: 8 });
@@ -2053,6 +2088,97 @@ function applyRoute(obj, nofit) {
   }
   if (obj.route) ensureRoutePolys(obj.route, obj.segLayers || [], obj.markers || []);
   schedulePinLabels(); // v6.27 标记入图后再算标签避让（此时 getElement() 才有效）
+}
+
+/* ========== v6.30 地图 ↔ 侧栏联动：点「第x天」飞到该天路线并轻微放大；点地图路线/地点 → 侧栏对应板块/单行柔光突显 ========== */
+function _selClearDom() {
+  var box = $("wpList");
+  if (!box) return;
+  var olds = box.querySelectorAll(".day-sel, .stop-sel");
+  for (var i = 0; i < olds.length; i++) olds[i].classList.remove("day-sel", "stop-sel");
+}
+function _mapDayHighlight(day) {
+  var obj = currentRouteObj;
+  var stops = (edCtx.work && edCtx.work.stops) || [];
+  if (obj) {
+    (obj.segLayers || []).forEach(function (e) {
+      var on = day != null && e.b && e.b.day === day;
+      var W = e.dash ? DASH_W : SOLID_W;
+      if (e.layer) e.layer.setStyle({ weight: +(W.main * (on ? 1.22 : 1)).toFixed(2) });
+      if (e.casing) e.casing.setStyle({ weight: +(W.case * (on ? 1.18 : 1)).toFixed(2) });
+      if (e.gap) e.gap.setStyle({ weight: W.gap });
+    });
+  }
+  if (currentLookup) {
+    Object.keys(currentLookup).forEach(function (k) {
+      var hit = currentLookup[k];
+      if (!hit || !hit.marker) return;
+      var idx = parseInt(k, 10);
+      var st = stops[idx];
+      var on = day != null && st && st.day === day;
+      var el = hit.marker.getElement ? hit.marker.getElement() : null;
+      if (el) el.classList.toggle("day-hl", !!on);
+      hit.marker.setZIndexOffset(on ? 500 : 0);
+    });
+  }
+}
+function _dayBounds(day) {
+  var stops = (edCtx.work && edCtx.work.stops) || [];
+  var segs = (edCtx.work && edCtx.work.segs) || {};
+  var b = L.latLngBounds([]);
+  for (var i = 0; i < stops.length; i++) {
+    if (stops[i].day === day) b.extend([stops[i].lat, stops[i].lng]);
+    if (i < stops.length - 1 && stops[i + 1].day === day) {
+      b.extend([stops[i].lat, stops[i].lng]);
+      b.extend([stops[i + 1].lat, stops[i + 1].lng]);
+      var c = segs[segKey(stops[i], stops[i + 1])];
+      if (c && segHasPoly(c)) for (var j = 0; j < c.poly.length; j++) b.extend(c.poly[j]);
+    }
+  }
+  return b;
+}
+function mapFlyToDay(day) {
+  var b = _dayBounds(day);
+  if (!b || !b.isValid()) return;
+  var opts = { maxZoom: 11, duration: 0.9 };
+  if (isSidebarDrawerLayout()) opts.padding = [46, 46];
+  else { opts.paddingTopLeft = [252, 72]; opts.paddingBottomRight = [72, 92]; }
+  map.flyToBounds(b, opts);
+}
+function mapSelectDay(day, animate) {
+  if (!edCtx.work || !isFinite(day)) return;
+  if (isSidebarDrawerLayout() && animate === false) setSidebarHidden(false);
+  routeSel = { type: "day", day: day, index: null };
+  _selClearDom();
+  var gs = document.querySelectorAll(".wp-list .day-group");
+  for (var i = 0; i < gs.length; i++) {
+    if (parseInt(gs[i].getAttribute("data-day"), 10) === day) {
+      gs[i].classList.add("day-sel");
+      try { gs[i].scrollIntoView({ block: "nearest" }); } catch (e) {}
+    }
+  }
+  _mapDayHighlight(day);
+  if (animate) mapFlyToDay(day);
+}
+function mapSelectStop(i) {
+  var stops = (edCtx.work && edCtx.work.stops) || [];
+  if (!stops[i]) return;
+  if (isSidebarDrawerLayout()) setSidebarHidden(false);
+  routeSel = { type: "stop", day: stops[i].day, index: i };
+  _selClearDom();
+  var box = $("wpList");
+  var row = box ? box.querySelector('.wp-item[data-i="' + i + '"]') : null;
+  if (row) {
+    row.classList.add("stop-sel");
+    try { row.scrollIntoView({ block: "nearest" }); } catch (e) {}
+  }
+  _mapDayHighlight(null);
+}
+function clearRouteSel() {
+  if (!routeSel || (routeSel.type == null && routeSel.day == null && routeSel.index == null)) return;
+  routeSel = { type: null, day: null, index: null };
+  _selClearDom();
+  _mapDayHighlight(null);
 }
 /* ---------- 注册表小工具（v5 统一：入库即进目录+数据包，来源无关） ---------- */
 function metaIndexOf(id) { for (var i = 0; i < ROUTE_META.length; i++) if (ROUTE_META[i].id === id) return i; return -1; }
@@ -2289,15 +2415,17 @@ function renderWpList() {
   if (!edCtx.work) { box.innerHTML = '<div class="ed-hint" style="text-align:center;margin:14px 0;color:#999;">尚未进入路线 · 从主页点卡片进入，或点新建路线开始编辑</div>'; return; }
   if (!edCtx.work.stops.length) { box.innerHTML = '<div class="ed-hint" style="text-align:center;margin:14px 0;color:#999;">' + (edCtx.editMode ? '尚无地点 · 用上方搜索框（地名或 GPS）添加' : '尚无地点') + '</div>'; return; }
   var inEdit = !!edCtx.editMode;
-  var h = "", lastDay = -1;
+  var h = "", lastDay = -1, groupOpen = false;
   for (var i = 0; i < edCtx.work.stops.length; i++) {
     var s = edCtx.work.stops[i];
     var c = dayColor(s.day, edCtx.work.id);
     if (s.day !== lastDay) {
-      h += '<div class="day-label" role="presentation" data-day="' + s.day + '" style="color:' + darkOnLight(c) + ';"><span class="day-line" style="background:' + c + ';"></span>第' + s.day + "天</div>";
-      lastDay = s.day;
+      if (groupOpen) h += "</div>";
+      h += '<div class="day-group" data-day="' + s.day + '">';
+      h += '<div class="day-label" role="button" tabindex="0" aria-label="第' + s.day + '天，查看该天路线" data-day="' + s.day + '" style="color:' + darkOnLight(c) + ';"><span class="day-line" style="background:' + c + ';"></span>第' + s.day + "天</div>";
+      lastDay = s.day; groupOpen = true;
     }
-    h += '<div class="wp-item" role="listitem" data-key="' + i + '" data-i="' + i + '"' + (inEdit ? ' draggable="true"' : '') + '>' +
+    h += '<div class="wp-item" role="listitem" data-key="' + i + '" data-i="' + i + '" data-day="' + s.day + '"' + (inEdit ? ' draggable="true"' : '') + '>' +
       '<span class="dot" style="color:' + c + ';">' + padNo(i + 1, String(edCtx.work.stops.length).length) + "</span>" +
       '<span class="nm">' + esc(s.name) + '</span>' +
       (inEdit ? '<span class="ops">' +
@@ -2309,6 +2437,7 @@ function renderWpList() {
       '<button data-op="del" class="del" title="删除">✕</button>' +
       "</span>" : "") + "</div>";
   }
+  if (groupOpen) h += "</div>";
   box.innerHTML = h;
 }
 // v5 renderEdList 别名（保留兼容旧调用方，但实际渲染走 renderWpList）
@@ -2345,6 +2474,24 @@ $("wpList").addEventListener("click", function (ev) {
   normalizeRoute(edCtx.work);
   applyEditToMap();
   markDirty();
+});
+
+// v6.30 点击侧栏「第x天」：动画飞到该天路线，并轻微突显该天路线与地点
+$("wpList").addEventListener("click", function (ev) {
+  var dayEl = ev.target.closest ? ev.target.closest(".day-label") : null;
+  if (!dayEl || ev.target.closest("button[data-op]")) return;
+  if (!edCtx.work) return;
+  var d = parseInt(dayEl.getAttribute("data-day"), 10);
+  if (!isNaN(d)) mapSelectDay(d, true);
+});
+$("wpList").addEventListener("keydown", function (ev) {
+  if (ev.key !== "Enter" && ev.key !== " ") return;
+  var dayEl = ev.target.closest ? ev.target.closest(".day-label") : null;
+  if (!dayEl) return;
+  if (!edCtx.work) return;
+  ev.preventDefault();
+  var d = parseInt(dayEl.getAttribute("data-day"), 10);
+  if (!isNaN(d)) mapSelectDay(d, true);
 });
 
 /* ---------- 地点行内改名 ---------- */
@@ -2623,9 +2770,11 @@ function bindDayCard(box) {
 // 地图点击：预览点可移动；点已有 marker / popup / 控件不响应
 // v6.4：仅在编辑模式下点空白处才弹「添加到第几天」卡片（视图模式只读，不加站）
 map.on("click", function (ev) {
-  if (!edCtx.work || !edCtx.editMode) return;
   var t = ev.originalEvent && ev.originalEvent.target;
-  if (t && t.closest && (t.closest(".leaflet-interactive") || t.closest(".leaflet-popup") || t.closest(".leaflet-control") || t.closest(".wp-marker"))) return;
+  var onUi = !!(t && t.closest && (t.closest(".leaflet-interactive") || t.closest(".leaflet-popup") || t.closest(".leaflet-control") || t.closest(".wp-marker")));
+  if (!onUi) clearRouteSel();
+  if (!edCtx.work || !edCtx.editMode) return;
+  if (onUi) return;
   openDayCard({ name: "", lat: ev.latlng.lat, lng: ev.latlng.lng });
 });
 
@@ -2693,6 +2842,7 @@ function exitToHome() {
   // v6.4：离开当前路线前清理掉残留的预览点 / 地图旁「添加到第几天」卡片，避免切换到下一条路线时还在显示
   try { clearPreview(); } catch (e) {}
   try { map.closePopup(); } catch (e) {}
+  try { clearRouteSel(); } catch (e) {}
   osrmNoteReset(); // 离开路线：清空「未取到路径」提示
   edCtx.work = null;
   edCtx.editMode = false;
