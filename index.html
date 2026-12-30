@@ -106,8 +106,8 @@ html, body { height: 100%; margin: 0; padding: 0; font-family: var(--font-ui); }
   cursor: pointer;
 }
 .day-line { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
-/* v6.30 每日小板块容器：点击「第x天」/地图路线/地图地点时整块或单行做柔光突显（不改变原行高与间距） */
-.day-group { display: flex; flex-direction: column; padding: 4px 8px; margin-left: -8px; margin-right: -8px; border-radius: var(--radius-control); transition: background .2s ease, box-shadow .2s ease; }
+/* 每日小板块容器：仅用于分组与「第x天」点击；侧栏不做选中态（列表在外观上不随点击变化） */
+.day-group { display: flex; flex-direction: column; }
 .wp-item {
   display: flex; align-items: center; gap: 8px;
   padding: 4px 7px; border-radius: var(--radius-control);
@@ -115,20 +115,6 @@ html, body { height: 100%; margin: 0; padding: 0; font-family: var(--font-ui); }
   cursor: pointer;
 }
 .wp-item:hover { background: var(--ui-control); }
-/* v6.33 选中突显：仅用 1px 圆角细边框框住（零背景、零阴影、零高光），浅色底图用中性深线，卫星底图用白线 */
-.day-group.day-sel {
-  background: transparent;
-  outline: 1px solid var(--line-float);
-  outline-offset: -1px;
-  box-shadow: none;
-}
-.wp-item.stop-sel {
-  background: transparent;
-  border: 1px solid var(--line-float);
-  padding: 3px 5px;
-  box-shadow: none;
-}
-.wp-item.stop-sel:hover { background: transparent; }
 /* v6.27.4 序号「去圆」（用户：「侧边栏的地点序号不再需要圆，就是简单的数字」）：
    改前（v6.27.3）= 白心 + 3px 彩环 + 当天色数字；改后 = 纯当天色数字，底圆与环全部去掉。
    保留 min-width/height 18px（= 原圆外径）并居中：数字的 x 位置与改前逐像素一致，
@@ -155,9 +141,6 @@ html, body { height: 100%; margin: 0; padding: 0; font-family: var(--font-ui); }
 .info-panel.sat-active .day-label { color: #ffffff !important; }
 .info-panel.sat-active .wp-item .dot { color: #ffffff !important; }
 .info-panel.sat-active .ed-hint { color: rgba(255,255,255,.86) !important; }
-.info-panel.sat-active .day-group.day-sel { background: transparent; outline-color: rgba(255,255,255,.46); box-shadow: none; }
-.info-panel.sat-active .wp-item.stop-sel { background: transparent; border-color: rgba(255,255,255,.46); box-shadow: none; }
-.info-panel.sat-active .wp-item.stop-sel:hover { background: transparent; }
 .leaflet-top.leaflet-right { top: 16px; }
 .leaflet-right { right: 10px; }
 .leaflet-bottom.leaflet-right { bottom: 24px; }
@@ -702,7 +685,7 @@ body.map-dark .wp-marker .pin-dot { box-shadow: 0 1px 3px rgba(0,0,0,.30); }
 .map-dark .leaflet-control-layers:hover { background: rgba(255,255,255,.14); }
 .map-dark .leaflet-control-layers label,
 .map-dark .leaflet-control-layers .leaflet-control-layers-selector { color: #fff; }
-.map-dark .leaflet-control-layers-toggle { filter: brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
+.map-dark .leaflet-control-layers-toggle { filter: brightness(0) invert(1); }
 .map-dark .leaflet-control-zoom {
   background: var(--ui-surface); border-color: var(--line-card) !important;
   box-shadow: none !important;
@@ -772,8 +755,7 @@ body.map-dark .wp-marker .pin-dot { box-shadow: 0 1px 3px rgba(0,0,0,.30); }
 
 /* 各天及地点（侧栏 wpList 同时承担阅读 + 编辑） */
 .wp-list { gap: 0; }
-.wp-list .day-group { margin-top: -1px; }
-.wp-list .day-group:first-child { margin-top: 3px; }
+.wp-list .day-group { margin-top: 7px; }
 .wp-list .day-group > .day-label { margin-top: 0; }
 .wp-item { padding: 4px 6px; border-radius: var(--radius-control); }
 .wp-item .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -949,9 +931,7 @@ body.map-dark .route-menu-pop button.del:hover { background: rgba(196,43,28,.08)
   }
   .info-panel .route-head { margin-bottom: 6px; }
   .info-panel .wp-item { padding: 5px 6px; }
-  .info-panel .wp-item.stop-sel { padding: 4px 5px; }
-  .info-panel .wp-list .day-group { margin-top: -3px; }
-  .info-panel .wp-list .day-group:first-child { margin-top: 1px; }
+  .info-panel .wp-list .day-group { margin-top: 5px; }
   /* v6.21 两个悬浮钮移到顶部左侧成组（行程在上、主页在下），底部不再放任何悬浮钮。
      必须显式 bottom:auto —— 基样式带 bottom，top/bottom 同时给且高度 auto 会把按钮纵向拉开 */
   #homeFab { left: 8px; top: 49px; bottom: auto; padding: 7px 14px; }
@@ -1000,6 +980,7 @@ body.is-mobile #routeMenuBtn { display: none !important; }
   .info-panel.sat-active .route-head .menu { color: var(--text-1); background: rgba(0,0,0,.04); }
   .map-dark .leaflet-control-layers, .map-dark .leaflet-control-zoom,
   .map-dark .leaflet-control-zoom a, .map-dark .leaflet-control-layers label { color: var(--text-1) !important; text-shadow: none; }
+  .map-dark .leaflet-control-layers-toggle { filter: none; }
   .leaflet-popup-tip, .map-dark .leaflet-popup-tip { background-color: rgba(255,255,255,.96) !important; }
   .map-dark .leaflet-popup-content-wrapper { --pp-title: var(--text-1); --pp-muted: var(--text-2); color: var(--text-1) !important; text-shadow: none !important; }
 }
@@ -1018,6 +999,7 @@ body.is-mobile #routeMenuBtn { display: none !important; }
   .info-panel.sat-active .route-head .menu { color: var(--text-1); background: rgba(0,0,0,.04); }
   .map-dark .leaflet-control-layers, .map-dark .leaflet-control-zoom,
   .map-dark .leaflet-control-zoom a, .map-dark .leaflet-control-layers label { color: var(--text-1) !important; text-shadow: none; }
+  .map-dark .leaflet-control-layers-toggle { filter: none; }
   .leaflet-popup-tip, .map-dark .leaflet-popup-tip { background-color: rgba(255,255,255,.96) !important; }
   .map-dark .leaflet-popup-content-wrapper { --pp-title: var(--text-1); --pp-muted: var(--text-2); color: var(--text-1) !important; text-shadow: none !important; }
 }
@@ -1529,7 +1511,7 @@ var ROUTE_PACKS = window.ROUTE_PACKS || {}; // 已加载路线数据（window.RO
 //   抢先并入 ROUTE_PACKS，loadRouteData() 见「已有数据」即短路 → routes/yl.js 的网络请求数为 0，
 //   新数据永不下载。现象为「我这边已修好，用户反复刷新永远看到旧路线（2.5km 警告条仍在）」。
 //   故：在线以站点文件为准（缓存只做取不到时的兜底），且缓存必须与页面同版本才可用。
-var DATA_VER = "20261230-185907";
+var DATA_VER = "20261231-005731";
 function isOnline() { return location.protocol === "http:" || location.protocol === "https:"; }
 
 // 按需加载某条路线的数据文件（动态 <script>：file:// 与 http(s) 均可用）
@@ -2108,8 +2090,7 @@ function ensureRoutePolys(route, segLayers, markers) {
 // v6 侧栏由 renderWpList 内联编辑器独占，此处只渲染地图
 function applyRoute(obj, nofit) {
   if (currentGroup) map.removeLayer(currentGroup);
-  routeSel = { type: null, day: null, index: null }; // 重建渲染后清空联动选中
-  _selClearDom();
+  routeSel = { type: null, day: null, index: null }; // 重建渲染后清空地图高亮状态
   currentGroup = obj.group;
   currentLookup = obj.lookup;
   currentRouteObj = obj;
@@ -2122,13 +2103,7 @@ function applyRoute(obj, nofit) {
   schedulePinLabels(); // v6.27 标记入图后再算标签避让（此时 getElement() 才有效）
 }
 
-/* ========== v6.30 地图 ↔ 侧栏联动：点「第x天」飞到该天路线并轻微放大；点地图路线/地点 → 侧栏对应板块/单行柔光突显 ========== */
-function _selClearDom() {
-  var box = $("wpList");
-  if (!box) return;
-  var olds = box.querySelectorAll(".day-sel, .stop-sel");
-  for (var i = 0; i < olds.length; i++) olds[i].classList.remove("day-sel", "stop-sel");
-}
+/* ========== v6.30 地图 ↔ 侧栏联动（v6.34 取消侧栏选中态：点「第x天」只改变地图取景与路线/地点放大，地点列表保持原样） ========== */
 function _mapDayHighlight(day) {
   var obj = currentRouteObj;
   var stops = (edCtx.work && edCtx.work.stops) || [];
@@ -2179,37 +2154,19 @@ function mapFlyToDay(day) {
 }
 function mapSelectDay(day, animate) {
   if (!edCtx.work || !isFinite(day)) return;
-  if (isSidebarDrawerLayout() && animate === false) setSidebarHidden(false);
   routeSel = { type: "day", day: day, index: null };
-  _selClearDom();
-  var gs = document.querySelectorAll(".wp-list .day-group");
-  for (var i = 0; i < gs.length; i++) {
-    if (parseInt(gs[i].getAttribute("data-day"), 10) === day) {
-      gs[i].classList.add("day-sel");
-      try { gs[i].scrollIntoView({ block: "nearest" }); } catch (e) {}
-    }
-  }
   _mapDayHighlight(day);
   if (animate) mapFlyToDay(day);
 }
 function mapSelectStop(i) {
   var stops = (edCtx.work && edCtx.work.stops) || [];
   if (!stops[i]) return;
-  if (isSidebarDrawerLayout()) setSidebarHidden(false);
   routeSel = { type: "stop", day: stops[i].day, index: i };
-  _selClearDom();
-  var box = $("wpList");
-  var row = box ? box.querySelector('.wp-item[data-i="' + i + '"]') : null;
-  if (row) {
-    row.classList.add("stop-sel");
-    try { row.scrollIntoView({ block: "nearest" }); } catch (e) {}
-  }
   _mapDayHighlight(null);
 }
 function clearRouteSel() {
   if (!routeSel || (routeSel.type == null && routeSel.day == null && routeSel.index == null)) return;
   routeSel = { type: null, day: null, index: null };
-  _selClearDom();
   _mapDayHighlight(null);
 }
 /* ---------- 注册表小工具（v5 统一：入库即进目录+数据包，来源无关） ---------- */
