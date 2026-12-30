@@ -610,11 +610,13 @@ body.map-dark .wp-marker .pin-lab { background: rgba(255,255,255,.90); color: va
 body.map-dark .wp-marker .pin-lab::after { border-right-color: var(--line-card); border-bottom-color: var(--line-card); }
 body.map-dark .wp-marker .pin-dot { box-shadow: 0 1px 3px rgba(0,0,0,.30); }
 
-/* 底图选择控件：浅白玻璃 面板（收起态/展开态共用同一表面） */
+/* 底图选择控件：与左侧地点面板（.info-panel）同款设计——白 10% 面板 + blur(8px) + 18px 圆角 + 1px 细描边，零外阴影 */
 .leaflet-control-layers {
-  background: var(--ui-control);
-  border: 1px solid var(--line-control) !important;
-  border-radius: var(--radius-control);
+  background: var(--ui-surface);
+  backdrop-filter: var(--ui-blur-panel);
+  -webkit-backdrop-filter: var(--ui-blur-panel);
+  border: 1px solid var(--line-card) !important;
+  border-radius: var(--radius-surface);
   box-shadow: none !important;
   color: var(--text-1);
   padding: 8px 10px;
@@ -622,11 +624,13 @@ body.map-dark .wp-marker .pin-dot { box-shadow: 0 1px 3px rgba(0,0,0,.30); }
   transition: background-color .15s ease;
 }
 .leaflet-control-layers-expanded { padding: 8px 10px; color: var(--text-1); }
-.leaflet-control-layers:hover { background: var(--ui-control-hover); }
-/* 缩放控件：整组一个平涂控件容器（10px 圆角 + 1px 细描边），两个按钮透明承载 */
+.leaflet-control-layers:hover { background: var(--ui-control); }
+/* 缩放控件：与左侧地点面板同款表面（白 10% + blur(8px) + 18px 圆角 + 1px 细描边），两个按钮透明承载、悬停为面板行悬停白 16% */
 .leaflet-control-zoom {
-  border: 1px solid var(--line-control) !important; overflow: hidden; border-radius: var(--radius-control);
-  background: var(--ui-control);
+  border: 1px solid var(--line-card) !important; overflow: hidden; border-radius: var(--radius-surface);
+  background: var(--ui-surface);
+  backdrop-filter: var(--ui-blur-panel);
+  -webkit-backdrop-filter: var(--ui-blur-panel);
   box-shadow: none !important;
 }
 .leaflet-control-zoom a {
@@ -635,7 +639,7 @@ body.map-dark .wp-marker .pin-dot { box-shadow: 0 1px 3px rgba(0,0,0,.30); }
   transition: background .15s ease; font-family: inherit;
 }
 .leaflet-control-zoom a:last-child { border-bottom: none; }
-.leaflet-control-zoom a:hover { background: var(--ui-control-hover) !important; color: var(--text-1) !important; }
+.leaflet-control-zoom a:hover { background: var(--ui-control) !important; color: var(--text-1) !important; }
 /* 深色底图变体：统一沿用浅白 浅白玻璃 + 黑字 */
 .map-dark .leaflet-popup-content-wrapper {
   background: var(--ui-float); border-color: var(--line-float);
@@ -645,17 +649,17 @@ body.map-dark .wp-marker .pin-dot { box-shadow: 0 1px 3px rgba(0,0,0,.30); }
 .map-dark .leaflet-popup-tip { background: rgba(255,255,255,.90); }
 .map-dark .leaflet-popup-content { color: var(--text-1); }
 .map-dark .leaflet-control-layers {
-  background: var(--ui-control); border-color: var(--line-control) !important;
+  background: var(--ui-surface); border-color: var(--line-card) !important;
   box-shadow: none !important;
   color: var(--text-1);
 }
-.map-dark .leaflet-control-layers:hover { background: var(--ui-control-hover); }
+.map-dark .leaflet-control-layers:hover { background: var(--ui-control); }
 .map-dark .leaflet-control-zoom {
-  background: var(--ui-control); border-color: var(--line-control) !important;
+  background: var(--ui-surface); border-color: var(--line-card) !important;
   box-shadow: none !important;
 }
 .map-dark .leaflet-control-zoom a { color: var(--text-1) !important; border-bottom-color: var(--line-soft); }
-.map-dark .leaflet-control-zoom a:hover { background: var(--ui-control-hover) !important; color: var(--text-1) !important; }
+.map-dark .leaflet-control-zoom a:hover { background: var(--ui-control) !important; color: var(--text-1) !important; }
 .map-dark .leaflet-control-layers label, .map-dark .leaflet-control-layers .leaflet-control-layers-selector { color: var(--text-1); }
 /* 天卡片（01 浮层卡：18px 圆角 + 浮层白 20% + 40px 模糊 + 1px 细描边，零外阴影） */
 .day-card {
@@ -1460,7 +1464,7 @@ var ROUTE_PACKS = window.ROUTE_PACKS || {}; // 已加载路线数据（window.RO
 //   抢先并入 ROUTE_PACKS，loadRouteData() 见「已有数据」即短路 → routes/yl.js 的网络请求数为 0，
 //   新数据永不下载。现象为「我这边已修好，用户反复刷新永远看到旧路线（2.5km 警告条仍在）」。
 //   故：在线以站点文件为准（缓存只做取不到时的兜底），且缓存必须与页面同版本才可用。
-var DATA_VER = "20261230-174911";
+var DATA_VER = "20261230-180205";
 function isOnline() { return location.protocol === "http:" || location.protocol === "https:"; }
 
 // 按需加载某条路线的数据文件（动态 <script>：file:// 与 http(s) 均可用）
