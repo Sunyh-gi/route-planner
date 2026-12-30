@@ -685,7 +685,14 @@ body.map-dark .wp-marker .pin-dot { box-shadow: 0 1px 3px rgba(0,0,0,.30); }
 .map-dark .leaflet-control-layers:hover { background: rgba(255,255,255,.14); }
 .map-dark .leaflet-control-layers label,
 .map-dark .leaflet-control-layers .leaflet-control-layers-selector { color: #fff; }
-.map-dark .leaflet-control-layers-toggle { filter: brightness(0) invert(1); }
+/* 卫星底图收起态图层图标：默认 layers.png 经 brightness(0) invert(1) 会被压成同一纯白，三层叠片融成一块；
+   这里直接换为内联 SVG 三层叠片（顶层纯白、中层 .66、底层 .38 + 细暗描边分隔），保留原 26×26 造型且层次清晰 */
+.map-dark .leaflet-control-layers-toggle {
+  filter: none;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2026%2026'%3E%3Cg%20stroke='%23000'%20stroke-opacity='.28'%20stroke-width='.6'%20stroke-linejoin='round'%3E%3Cpolygon%20points='13,10.6%2024.5,16.9%2013,23.2%201.5,16.9'%20fill='%23fff'%20fill-opacity='.38'/%3E%3Cpolygon%20points='13,6.4%2024.5,12.7%2013,19%201.5,12.7'%20fill='%23fff'%20fill-opacity='.66'/%3E%3Cpolygon%20points='13,2.2%2024.5,8.5%2013,14.8%201.5,8.5'%20fill='%23fff'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+}
 .map-dark .leaflet-control-zoom {
   background: var(--ui-surface); border-color: var(--line-card) !important;
   box-shadow: none !important;
@@ -980,7 +987,7 @@ body.is-mobile #routeMenuBtn { display: none !important; }
   .info-panel.sat-active .route-head .menu { color: var(--text-1); background: rgba(0,0,0,.04); }
   .map-dark .leaflet-control-layers, .map-dark .leaflet-control-zoom,
   .map-dark .leaflet-control-zoom a, .map-dark .leaflet-control-layers label { color: var(--text-1) !important; text-shadow: none; }
-  .map-dark .leaflet-control-layers-toggle { filter: none; }
+  .map-dark .leaflet-control-layers-toggle { filter: none; background-image: url("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/layers-2x.png"); background-size: 26px 26px; }
   .leaflet-popup-tip, .map-dark .leaflet-popup-tip { background-color: rgba(255,255,255,.96) !important; }
   .map-dark .leaflet-popup-content-wrapper { --pp-title: var(--text-1); --pp-muted: var(--text-2); color: var(--text-1) !important; text-shadow: none !important; }
 }
@@ -999,7 +1006,7 @@ body.is-mobile #routeMenuBtn { display: none !important; }
   .info-panel.sat-active .route-head .menu { color: var(--text-1); background: rgba(0,0,0,.04); }
   .map-dark .leaflet-control-layers, .map-dark .leaflet-control-zoom,
   .map-dark .leaflet-control-zoom a, .map-dark .leaflet-control-layers label { color: var(--text-1) !important; text-shadow: none; }
-  .map-dark .leaflet-control-layers-toggle { filter: none; }
+  .map-dark .leaflet-control-layers-toggle { filter: none; background-image: url("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/layers-2x.png"); background-size: 26px 26px; }
   .leaflet-popup-tip, .map-dark .leaflet-popup-tip { background-color: rgba(255,255,255,.96) !important; }
   .map-dark .leaflet-popup-content-wrapper { --pp-title: var(--text-1); --pp-muted: var(--text-2); color: var(--text-1) !important; text-shadow: none !important; }
 }
@@ -1511,7 +1518,7 @@ var ROUTE_PACKS = window.ROUTE_PACKS || {}; // 已加载路线数据（window.RO
 //   抢先并入 ROUTE_PACKS，loadRouteData() 见「已有数据」即短路 → routes/yl.js 的网络请求数为 0，
 //   新数据永不下载。现象为「我这边已修好，用户反复刷新永远看到旧路线（2.5km 警告条仍在）」。
 //   故：在线以站点文件为准（缓存只做取不到时的兜底），且缓存必须与页面同版本才可用。
-var DATA_VER = "20261231-005731";
+var DATA_VER = "20261231-011704";
 function isOnline() { return location.protocol === "http:" || location.protocol === "https:"; }
 
 // 按需加载某条路线的数据文件（动态 <script>：file:// 与 http(s) 均可用）
