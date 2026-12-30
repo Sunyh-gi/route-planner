@@ -107,7 +107,7 @@ html, body { height: 100%; margin: 0; padding: 0; font-family: var(--font-ui); }
 }
 .day-line { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
 /* v6.30 每日小板块容器：点击「第x天」/地图路线/地图地点时整块或单行做柔光突显（不改变原行高与间距） */
-.day-group { display: flex; flex-direction: column; border-radius: var(--radius-control); transition: background .2s ease, box-shadow .2s ease; }
+.day-group { display: flex; flex-direction: column; padding: 4px 8px; margin-left: -8px; margin-right: -8px; border-radius: var(--radius-control); transition: background .2s ease, box-shadow .2s ease; }
 .wp-item {
   display: flex; align-items: center; gap: 8px;
   padding: 4px 7px; border-radius: var(--radius-control);
@@ -115,16 +115,20 @@ html, body { height: 100%; margin: 0; padding: 0; font-family: var(--font-ui); }
   cursor: pointer;
 }
 .wp-item:hover { background: var(--ui-control); }
-/* 选中突显：白色柔光 + 强调色外晕（光影效果），卫星底图下改为白色光晕 */
+/* v6.33 选中突显：仅用 1px 圆角细边框框住（零背景、零阴影、零高光），浅色底图用中性深线，卫星底图用白线 */
 .day-group.day-sel {
-  background: rgba(255,255,255,.30);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.58), 0 0 16px rgba(15,108,189,.26);
+  background: transparent;
+  outline: 1px solid var(--line-float);
+  outline-offset: -1px;
+  box-shadow: none;
 }
 .wp-item.stop-sel {
-  background: rgba(255,255,255,.36);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.68), 0 0 14px rgba(15,108,189,.30);
+  background: transparent;
+  border: 1px solid var(--line-float);
+  padding: 3px 5px;
+  box-shadow: none;
 }
-.wp-item.stop-sel:hover { background: rgba(255,255,255,.44); }
+.wp-item.stop-sel:hover { background: transparent; }
 /* v6.27.4 序号「去圆」（用户：「侧边栏的地点序号不再需要圆，就是简单的数字」）：
    改前（v6.27.3）= 白心 + 3px 彩环 + 当天色数字；改后 = 纯当天色数字，底圆与环全部去掉。
    保留 min-width/height 18px（= 原圆外径）并居中：数字的 x 位置与改前逐像素一致，
@@ -151,9 +155,9 @@ html, body { height: 100%; margin: 0; padding: 0; font-family: var(--font-ui); }
 .info-panel.sat-active .day-label { color: #ffffff !important; }
 .info-panel.sat-active .wp-item .dot { color: #ffffff !important; }
 .info-panel.sat-active .ed-hint { color: rgba(255,255,255,.86) !important; }
-.info-panel.sat-active .day-group.day-sel { background: rgba(255,255,255,.18); box-shadow: inset 0 0 0 1px rgba(255,255,255,.42), 0 0 16px rgba(255,255,255,.26); }
-.info-panel.sat-active .wp-item.stop-sel { background: rgba(255,255,255,.20); box-shadow: inset 0 0 0 1px rgba(255,255,255,.50), 0 0 14px rgba(255,255,255,.30); }
-.info-panel.sat-active .wp-item.stop-sel:hover { background: rgba(255,255,255,.28); }
+.info-panel.sat-active .day-group.day-sel { background: transparent; outline-color: rgba(255,255,255,.46); box-shadow: none; }
+.info-panel.sat-active .wp-item.stop-sel { background: transparent; border-color: rgba(255,255,255,.46); box-shadow: none; }
+.info-panel.sat-active .wp-item.stop-sel:hover { background: transparent; }
 .leaflet-top.leaflet-right { top: 16px; }
 .leaflet-right { right: 10px; }
 .leaflet-bottom.leaflet-right { bottom: 24px; }
@@ -768,7 +772,8 @@ body.map-dark .wp-marker .pin-dot { box-shadow: 0 1px 3px rgba(0,0,0,.30); }
 
 /* 各天及地点（侧栏 wpList 同时承担阅读 + 编辑） */
 .wp-list { gap: 0; }
-.wp-list .day-group { margin-top: 7px; }
+.wp-list .day-group { margin-top: -1px; }
+.wp-list .day-group:first-child { margin-top: 3px; }
 .wp-list .day-group > .day-label { margin-top: 0; }
 .wp-item { padding: 4px 6px; border-radius: var(--radius-control); }
 .wp-item .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -944,7 +949,9 @@ body.map-dark .route-menu-pop button.del:hover { background: rgba(196,43,28,.08)
   }
   .info-panel .route-head { margin-bottom: 6px; }
   .info-panel .wp-item { padding: 5px 6px; }
-  .info-panel .wp-list .day-group { margin-top: 5px; }
+  .info-panel .wp-item.stop-sel { padding: 4px 5px; }
+  .info-panel .wp-list .day-group { margin-top: -3px; }
+  .info-panel .wp-list .day-group:first-child { margin-top: 1px; }
   /* v6.21 两个悬浮钮移到顶部左侧成组（行程在上、主页在下），底部不再放任何悬浮钮。
      必须显式 bottom:auto —— 基样式带 bottom，top/bottom 同时给且高度 auto 会把按钮纵向拉开 */
   #homeFab { left: 8px; top: 49px; bottom: auto; padding: 7px 14px; }
@@ -1522,7 +1529,7 @@ var ROUTE_PACKS = window.ROUTE_PACKS || {}; // 已加载路线数据（window.RO
 //   抢先并入 ROUTE_PACKS，loadRouteData() 见「已有数据」即短路 → routes/yl.js 的网络请求数为 0，
 //   新数据永不下载。现象为「我这边已修好，用户反复刷新永远看到旧路线（2.5km 警告条仍在）」。
 //   故：在线以站点文件为准（缓存只做取不到时的兜底），且缓存必须与页面同版本才可用。
-var DATA_VER = "20261230-184913";
+var DATA_VER = "20261230-185907";
 function isOnline() { return location.protocol === "http:" || location.protocol === "https:"; }
 
 // 按需加载某条路线的数据文件（动态 <script>：file:// 与 http(s) 均可用）
