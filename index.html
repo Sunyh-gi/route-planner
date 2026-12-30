@@ -606,7 +606,7 @@ body.map-dark #tripFab:hover { background: var(--ui-control-hover); }
        （Chrome 的 border-width 会取整：实测 DPR=4 下 3.5px 渲染 3px、6.5px 渲染 6px，故一律写整数）
      · 标签默认在上：bottom:30px → 下缘 y=34 = 48-10-4
      · 右侧变体 left:114px = 100+10+4；左侧变体 right:114px；下方变体 top:62px = 48+10+4
-   仅圆点可点（标签与容器 pointer-events:none），避免 200px 宽的命中盒挡住地图点击。 */
+   圆点与地名标签均可点（标签仅自身命中），避免 200px 宽的标记容器挡住地图点击。 */
 .wp-marker:not(.wp-marker-pre) { pointer-events: none; }
 .wp-marker .pin { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .wp-marker .pin-dot {
@@ -629,7 +629,7 @@ body.map-dark #tripFab:hover { background: var(--ui-control-hover); }
   border: 1px solid var(--line-card);
   box-shadow: none;
   font-family: var(--font-ui); font-size: 12px; font-weight: 500; line-height: 1.25;
-  pointer-events: none;
+  pointer-events: auto; cursor: pointer; user-select: none; -webkit-user-select: none;
 }
 .wp-marker .pin-lab .pn { font-family: var(--font-mono); color: var(--pc, #2C3E6B); font-weight: 700; font-size: 13px; letter-spacing: .3px; }
 .wp-marker .pin-lab .pm { font-weight: 500; }
@@ -1522,7 +1522,7 @@ var ROUTE_PACKS = window.ROUTE_PACKS || {}; // 已加载路线数据（window.RO
 //   抢先并入 ROUTE_PACKS，loadRouteData() 见「已有数据」即短路 → routes/yl.js 的网络请求数为 0，
 //   新数据永不下载。现象为「我这边已修好，用户反复刷新永远看到旧路线（2.5km 警告条仍在）」。
 //   故：在线以站点文件为准（缓存只做取不到时的兜底），且缓存必须与页面同版本才可用。
-var DATA_VER = "20261230-184111";
+var DATA_VER = "20261230-184913";
 function isOnline() { return location.protocol === "http:" || location.protocol === "https:"; }
 
 // 按需加载某条路线的数据文件（动态 <script>：file:// 与 http(s) 均可用）
