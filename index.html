@@ -567,17 +567,35 @@ body.map-dark #tripFab:hover { background: var(--ui-control-hover); }
   border: 1px solid var(--line-card);
   box-shadow: none;
 }
-/* 地点详情 popup：浅白 浅白玻璃 瞬态浮层 */
+/* 地点详情 popup：与左侧地点面板 .info-panel / 底图图层卡片 / 缩放钮同款面板——
+   白 10% 平涂 + blur(8px) saturate(120%) + 18px 圆角 + 1px --line-card 细描边 + 零外阴影；
+   箭头使用同一表面/模糊/描边；文字用变量分层（--pp-title / --pp-muted），卫星底图下同步转白 + 柔和深色投影 */
 .leaflet-popup-content-wrapper {
-  background: var(--ui-float);
-  backdrop-filter: var(--ui-blur-overlay); -webkit-backdrop-filter: var(--ui-blur-overlay);
-  border: 1px solid var(--line-float);
+  --pp-title: var(--text-1);
+  --pp-muted: var(--text-2);
+  background: var(--ui-surface);
+  backdrop-filter: var(--ui-blur-panel); -webkit-backdrop-filter: var(--ui-blur-panel);
+  border: 1px solid var(--line-card);
   border-radius: var(--radius-surface);
   box-shadow: none;
-  color: var(--text-1);
+  color: var(--pp-title);
 }
-.leaflet-popup-content { margin: 12px 16px; color: var(--text-1); font-size: 12.5px; line-height: 1.6; }
-.leaflet-popup-tip { background: rgba(255,255,255,.90); box-shadow: none; }
+.leaflet-popup-content { margin: 12px 16px; color: var(--pp-title); font-size: 12.5px; line-height: 1.6; }
+.leaflet-popup-content .pp-title { font-size: 15px; font-weight: 500; color: var(--pp-title); }
+.leaflet-popup-content .pp-tag { font-size: 12px; color: var(--pp-muted); margin-left: 2px; }
+.leaflet-popup-content .pp-segs { margin-top: 6px; }
+.leaflet-popup-content .pp-seg { color: inherit; }
+.leaflet-popup-content .pp-mode { color: var(--pp-muted); margin: 0 3px; }
+.leaflet-popup-content .pp-min { color: var(--pp-muted); }
+.leaflet-popup-content .pp-muted { color: var(--pp-muted); }
+.leaflet-popup-content .pp-day { display: inline-block; margin-top: 2px; font-size: 11px; color: var(--pp-muted); letter-spacing: .2px; }
+.leaflet-popup-tip {
+  background: var(--ui-surface);
+  backdrop-filter: var(--ui-blur-panel); -webkit-backdrop-filter: var(--ui-blur-panel);
+  border-right: 1px solid var(--line-card);
+  border-bottom: 1px solid var(--line-card);
+  box-shadow: none;
+}
 /* v6.27 路线地点标记（用户要求：标记上不再放序号；序号+名称挂在标记上方；无光晕）
    结构：.wp-marker > .pin > (.pin-lab, .pin-dot)
    几何常量必须与 JS 的 PIN_W/PIN_H/PIN_DOT_Y/PIN_DOT_R/PIN_LAB_GAP 一致：
@@ -662,12 +680,15 @@ body.map-dark .wp-marker .pin-dot { box-shadow: 0 1px 3px rgba(0,0,0,.30); }
 /* 深色底图（仅卫星）变体：与左侧地点面板 .sat-active 一致——面板表面不变，文字转白 + 柔和深色投影、悬停白 14%；
    图层面板收起态图标同步转白；NatGeo / 标准 / 户外 / OSM 不触发 map-dark，保持深灰字 */
 .map-dark .leaflet-popup-content-wrapper {
-  background: var(--ui-float); border-color: var(--line-float);
+  --pp-title: #fff;
+  --pp-muted: rgba(255,255,255,.86);
+  background: var(--ui-surface); border-color: var(--line-card);
   box-shadow: none;
-  color: var(--text-1);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,.60), 0 0 10px rgba(0,0,0,.32);
 }
-.map-dark .leaflet-popup-tip { background: rgba(255,255,255,.90); }
-.map-dark .leaflet-popup-content { color: var(--text-1); }
+.map-dark .leaflet-popup-tip { background: var(--ui-surface); border-color: var(--line-card); }
+.map-dark .leaflet-popup-content { color: var(--pp-title); }
 .map-dark .leaflet-control-layers {
   background: var(--ui-surface); border-color: var(--line-card) !important;
   box-shadow: none !important;
@@ -972,6 +993,8 @@ body.is-mobile #routeMenuBtn { display: none !important; }
   .info-panel.sat-active .route-head .menu { color: var(--text-1); background: rgba(0,0,0,.04); }
   .map-dark .leaflet-control-layers, .map-dark .leaflet-control-zoom,
   .map-dark .leaflet-control-zoom a, .map-dark .leaflet-control-layers label { color: var(--text-1) !important; text-shadow: none; }
+  .leaflet-popup-tip, .map-dark .leaflet-popup-tip { background-color: rgba(255,255,255,.96) !important; }
+  .map-dark .leaflet-popup-content-wrapper { --pp-title: var(--text-1); --pp-muted: var(--text-2); color: var(--text-1) !important; text-shadow: none !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .info-panel, .leaflet-control-layers, .leaflet-control-zoom, .day-card, .leaflet-popup-content-wrapper,
@@ -988,6 +1011,8 @@ body.is-mobile #routeMenuBtn { display: none !important; }
   .info-panel.sat-active .route-head .menu { color: var(--text-1); background: rgba(0,0,0,.04); }
   .map-dark .leaflet-control-layers, .map-dark .leaflet-control-zoom,
   .map-dark .leaflet-control-zoom a, .map-dark .leaflet-control-layers label { color: var(--text-1) !important; text-shadow: none; }
+  .leaflet-popup-tip, .map-dark .leaflet-popup-tip { background-color: rgba(255,255,255,.96) !important; }
+  .map-dark .leaflet-popup-content-wrapper { --pp-title: var(--text-1); --pp-muted: var(--text-2); color: var(--text-1) !important; text-shadow: none !important; }
 }
 @media (forced-colors: active) {
   .info-panel, .modal-card, .leaflet-control-layers, .leaflet-control-zoom, .leaflet-popup-content-wrapper,
@@ -1497,7 +1522,7 @@ var ROUTE_PACKS = window.ROUTE_PACKS || {}; // 已加载路线数据（window.RO
 //   抢先并入 ROUTE_PACKS，loadRouteData() 见「已有数据」即短路 → routes/yl.js 的网络请求数为 0，
 //   新数据永不下载。现象为「我这边已修好，用户反复刷新永远看到旧路线（2.5km 警告条仍在）」。
 //   故：在线以站点文件为准（缓存只做取不到时的兜底），且缓存必须与页面同版本才可用。
-var DATA_VER = "20261230-183400";
+var DATA_VER = "20261230-184111";
 function isOnline() { return location.protocol === "http:" || location.protocol === "https:"; }
 
 // 按需加载某条路线的数据文件（动态 <script>：file:// 与 http(s) 均可用）
@@ -1789,19 +1814,19 @@ function segText(route, idx, isPrev) {
   var a = route.stops[idx], b = route.stops[idx + 1];
   var c = route.segs && route.segs[segKey(a, b)];
   if (c) {
-    return '<span style="color:inherit;">' + (isPrev ? "上段" : "下段") + ": " + (c.d / 1000).toFixed(1) +
-      'km</span><span style="color:#999;margin:0 3px;">' + modeLabel(c.p) + '</span><span style="color:#999;">' + c.m + "分钟</span>";
+    return '<span class="pp-seg">' + (isPrev ? "上段" : "下段") + ": " + (c.d / 1000).toFixed(1) +
+      'km</span><span class="pp-mode">' + modeLabel(c.p) + '</span><span class="pp-min">' + c.m + "分钟</span>";
   }
-  return '<span style="color:#bbb;">' + (isPrev ? "上段" : "下段") + ": 待规划</span>";
+  return '<span class="pp-seg pp-muted">' + (isPrev ? "上段" : "下段") + ": 待规划</span>";
 }
 function popupHtmlFor(route, i) {
   var st = route.stops[i];
-  var h = '<b style="font-size:15px">' + esc(st.name) + "</b>" +
-    (st.tag && !isModeTag(st.tag) ? ' <span style="color:#888;font-size:12px;">(' + esc(st.tag) + ")</span>" : "") +
-    '<div style="margin-top:6px;">';
+  var h = '<b class="pp-title">' + esc(st.name) + "</b>" +
+    (st.tag && !isModeTag(st.tag) ? ' <span class="pp-tag">(' + esc(st.tag) + ")</span>" : "") +
+    '<div class="pp-segs">';
   if (i > 0) h += segText(route, i - 1, true);
   if (i < route.stops.length - 1) { if (i > 0) h += "<br/>"; h += segText(route, i, false); }
-  h += '</div><span style="color:#aaa;font-size:11px;">第' + st.day + "天</span>";
+  h += '</div><span class="pp-day">第' + st.day + "天</span>";
   return h;
 }
 // v6.20.2 端点接驳：OSRM 有时把端点吸附到最近的公路，首/尾点离地点坐标较远。
