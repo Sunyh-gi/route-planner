@@ -32,7 +32,7 @@ html, body { height: 100%; margin: 0; padding: 0; font-family: var(--font-ui); }
  * 圆角：卡片 20px / 面板与浮层 18px / 控件 10px / 标签与徽标胶囊 100px；细描边（卡片 .08 / 控件 .12 / 悬停 .18 / 浮层 .20；壁纸照片上的受光白线 .34，悬停 .56）。
  * 字体：PingFang SC（苹方）优先，编号与英文小标用等宽 Cascadia Code；字重只用 400 / 500 / 700。
  * 保留本项目硬约束：主页 logo 白色原图、首页文字白色带柔和深色投影、季节标题无卡片背景、
- *   空季卡片透明挖空仅留虚线边框、卫星底图（.sat-active）左侧面板白字、输入框聚焦中性灰描边 + 淡灰柔环。
+ *   空季卡片透明挖空仅留虚线边框、卫星底图（.sat-active / .map-dark）左侧面板与地图右上图层选单、右下缩放钮统一白字 + 柔和深色投影（其余底图深灰字）、输入框聚焦中性灰描边 + 淡灰柔环。
  * 状态色：系统强调色 #0f6cbd（主按钮 / 当前天 / 编辑徽标），危险操作 #c42b1c。
  * ============================================================ */
 :root {
@@ -640,7 +640,8 @@ body.map-dark .wp-marker .pin-dot { box-shadow: 0 1px 3px rgba(0,0,0,.30); }
 }
 .leaflet-control-zoom a:last-child { border-bottom: none; }
 .leaflet-control-zoom a:hover { background: var(--ui-control) !important; color: var(--text-1) !important; }
-/* 深色底图变体：统一沿用浅白 浅白玻璃 + 黑字 */
+/* 深色底图（仅卫星）变体：与左侧地点面板 .sat-active 一致——面板表面不变，文字转白 + 柔和深色投影、悬停白 14%；
+   图层面板收起态图标同步转白；NatGeo / 标准 / 户外 / OSM 不触发 map-dark，保持深灰字 */
 .map-dark .leaflet-popup-content-wrapper {
   background: var(--ui-float); border-color: var(--line-float);
   box-shadow: none;
@@ -651,16 +652,22 @@ body.map-dark .wp-marker .pin-dot { box-shadow: 0 1px 3px rgba(0,0,0,.30); }
 .map-dark .leaflet-control-layers {
   background: var(--ui-surface); border-color: var(--line-card) !important;
   box-shadow: none !important;
-  color: var(--text-1);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,.60), 0 0 10px rgba(0,0,0,.32);
 }
-.map-dark .leaflet-control-layers:hover { background: var(--ui-control); }
+.map-dark .leaflet-control-layers:hover { background: rgba(255,255,255,.14); }
+.map-dark .leaflet-control-layers label,
+.map-dark .leaflet-control-layers .leaflet-control-layers-selector { color: #fff; }
+.map-dark .leaflet-control-layers-toggle { filter: brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
 .map-dark .leaflet-control-zoom {
   background: var(--ui-surface); border-color: var(--line-card) !important;
   box-shadow: none !important;
 }
-.map-dark .leaflet-control-zoom a { color: var(--text-1) !important; border-bottom-color: var(--line-soft); }
-.map-dark .leaflet-control-zoom a:hover { background: var(--ui-control) !important; color: var(--text-1) !important; }
-.map-dark .leaflet-control-layers label, .map-dark .leaflet-control-layers .leaflet-control-layers-selector { color: var(--text-1); }
+.map-dark .leaflet-control-zoom a {
+  color: #fff !important; border-bottom-color: rgba(255,255,255,.20);
+  text-shadow: 0 1px 3px rgba(0,0,0,.60), 0 0 10px rgba(0,0,0,.32);
+}
+.map-dark .leaflet-control-zoom a:hover { background: rgba(255,255,255,.14) !important; color: #fff !important; }
 /* 天卡片（01 浮层卡：18px 圆角 + 浮层白 20% + 40px 模糊 + 1px 细描边，零外阴影） */
 .day-card {
   min-width: 172px; max-width: 240px;
@@ -943,6 +950,8 @@ body.is-mobile #routeMenuBtn { display: none !important; }
   .info-panel.sat-active .ed-search-go { color: var(--text-1); }
   .info-panel.sat-active .day-label, .info-panel.sat-active .wp-item .dot { color: var(--text-1) !important; }
   .info-panel.sat-active .route-head .menu { color: var(--text-1); background: rgba(0,0,0,.04); }
+  .map-dark .leaflet-control-layers, .map-dark .leaflet-control-zoom,
+  .map-dark .leaflet-control-zoom a, .map-dark .leaflet-control-layers label { color: var(--text-1) !important; text-shadow: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .info-panel, .leaflet-control-layers, .leaflet-control-zoom, .day-card, .leaflet-popup-content-wrapper,
@@ -957,6 +966,8 @@ body.is-mobile #routeMenuBtn { display: none !important; }
   .info-panel.sat-active .ed-search-go { color: var(--text-1); }
   .info-panel.sat-active .day-label, .info-panel.sat-active .wp-item .dot { color: var(--text-1) !important; }
   .info-panel.sat-active .route-head .menu { color: var(--text-1); background: rgba(0,0,0,.04); }
+  .map-dark .leaflet-control-layers, .map-dark .leaflet-control-zoom,
+  .map-dark .leaflet-control-zoom a, .map-dark .leaflet-control-layers label { color: var(--text-1) !important; text-shadow: none; }
 }
 @media (forced-colors: active) {
   .info-panel, .modal-card, .leaflet-control-layers, .leaflet-control-zoom, .leaflet-popup-content-wrapper,
@@ -1464,7 +1475,7 @@ var ROUTE_PACKS = window.ROUTE_PACKS || {}; // 已加载路线数据（window.RO
 //   抢先并入 ROUTE_PACKS，loadRouteData() 见「已有数据」即短路 → routes/yl.js 的网络请求数为 0，
 //   新数据永不下载。现象为「我这边已修好，用户反复刷新永远看到旧路线（2.5km 警告条仍在）」。
 //   故：在线以站点文件为准（缓存只做取不到时的兜底），且缓存必须与页面同版本才可用。
-var DATA_VER = "20261230-180205";
+var DATA_VER = "20261230-181051";
 function isOnline() { return location.protocol === "http:" || location.protocol === "https:"; }
 
 // 按需加载某条路线的数据文件（动态 <script>：file:// 与 http(s) 均可用）
